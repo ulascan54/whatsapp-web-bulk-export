@@ -14,6 +14,12 @@
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-16a34a?logo=googlechrome&logoColor=white" alt="Manifest V3">
 </p>
 
+<p align="center">
+  <a href="https://github.com/ulascan54/whatsapp-web-bulk-export/releases/latest/download/wa-bulk-export-extension.zip"><b>⬇️ Download the extension (.zip)</b></a> ·
+  <a href="#option-a-chrome-extension-recommended">Install guide</a> ·
+  <a href="wa-bulk-export.js">Console script</a>
+</p>
+
 A **Chrome extension** (or a single JavaScript file you paste into the browser console) for [web.whatsapp.com](https://web.whatsapp.com). It walks through your chat list one by one, loads the full history of each chat, and runs WhatsApp's own **Export chat** for every conversation. You end up with one `.zip` (containing `chat.txt`) per chat in your Downloads folder.
 
 No installation, no account, no server, no data leaves your browser.
@@ -59,15 +65,21 @@ Paid desktop tools such as **Backuptrans** and similar "WhatsApp transfer" apps 
 
 <img src="docs/popup.png" alt="Extension popup" width="340">
 
-1. Download `wa-bulk-export-extension.zip` from the [latest release](https://github.com/ulascan54/whatsapp-web-bulk-export/releases/latest) and unzip it (or clone this repo and use the [`extension/`](extension) folder).
-2. Open `chrome://extensions`, turn on **Developer mode** (top right), click **Load unpacked** and select the unzipped folder.
+<p>
+  <a href="https://github.com/ulascan54/whatsapp-web-bulk-export/releases/latest/download/wa-bulk-export-extension.zip"><img src="https://img.shields.io/badge/Download-extension%20.zip-16a34a?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download the extension"></a>
+</p>
+
+1. **[Download `wa-bulk-export-extension.zip`](https://github.com/ulascan54/whatsapp-web-bulk-export/releases/latest/download/wa-bulk-export-extension.zip)** (also in [`dist/`](dist) and on the [releases page](https://github.com/ulascan54/whatsapp-web-bulk-export/releases/latest)) and **unzip it** into a folder you will keep. Chrome loads the extension from that folder, so don't delete it.
+2. Open `chrome://extensions` (Edge: `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and select the unzipped folder (the one that contains `manifest.json`).
 3. Open **https://web.whatsapp.com**, log in, and click the chat you want to start from (usually the first one).
 4. Click the extension icon → **Export all chats**.
 5. Allow *"download multiple files"* if Chrome asks, and keep the WhatsApp tab visible until it finishes.
 
 The popup shows a progress bar, the current chat and the counts of exported / skipped / failed chats. You can close it and reopen it at any time. The toolbar badge shows the current position, and you get a notification when the export ends. If the run is stopped or the page reloads, the popup offers **Resume at #N**.
 
-Works in Chrome, Edge, Brave, Opera, Arc and other Chromium browsers. Chrome Web Store listing: coming soon.
+Works in Chrome, Edge, Brave, Opera, Arc and other Chromium browsers. The extension is not in the Chrome Web Store; it is installed from this repository.
+
+**Updating:** download the new zip, unzip it over the same folder, then click the ↻ reload button on the extension card in `chrome://extensions`.
 
 ## Option B: Console script
 
@@ -139,7 +151,6 @@ for f in *.zip; do unzip -o "$f" -d "exports/${f%.zip}"; done
 ## Roadmap
 
 - [x] Browser extension with a start/stop button and progress bar
-- [ ] Chrome Web Store / Edge Add-ons listing
 - [ ] Select specific chats (or filter by label / unread / groups)
 - [ ] Combine exports into a single searchable archive (HTML / JSON / CSV)
 - [ ] More UI languages
@@ -154,7 +165,9 @@ extension/
   content.js             # bridge between popup and exporter, saves progress
   popup.html/.js/.css    # UI
   background.js          # toolbar badge + "finished" notification
-scripts/sync-extension.sh
+scripts/sync-extension.sh  # copy the core into extension/
+scripts/build.sh           # sync + build dist/wa-bulk-export-extension.zip
+dist/                      # ready-to-install extension package
 ```
 
 See the [privacy policy](PRIVACY.md). Permissions: `storage` (progress for the popup), `notifications` (finished message) and access to `web.whatsapp.com` only. No analytics, no network requests, no remote code.

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhatsApp Web Bulk Chat Exporter</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" alt="" width="20" height="20">
+    <h1>Bulk Chat Exporter</h1>
+  </header>
+
+  <!-- Shown when the active tab is not WhatsApp Web -->
+  <section id="notWa" hidden>
+    <p>Open WhatsApp Web and log in, then click the extension again.</p>
+    <button id="openWa" class="primary">Open WhatsApp Web</button>
+  </section>
+
+  <section id="main" hidden>
+    <p id="info" class="muted"></p>
+
+    <div id="setup">
+      <fieldset>
+        <legend>Start from</legend>
+        <label><input type="radio" name="from" value="open" checked> Open chat <span id="openName" class="muted"></span></label>
+        <label><input type="radio" name="from" value="pos"> Position <input type="number" id="startAt" min="1" value="1"></label>
+        <label id="resumeRow" hidden><input type="radio" name="from" value="resume"> Resume at <b id="resumeAt"></b></label>
+      </fieldset>
+
+      <details>
+        <summary>Options</summary>
+        <label>Max chats <input type="number" id="maxChats" min="1" placeholder="all"></label>
+        <label><input type="checkbox" id="dryRun"> Dry run (load history, don't export)</label>
+        <label><input type="checkbox" id="includeMedia"> Include media if offered</label>
+        <label>Pause between chats <input type="number" id="betweenChats" min="0" step="500" value="4000"> ms</label>
+      </details>
+
+      <button id="start" class="primary">Export all chats</button>
+      <p class="hint">Allow "download multiple files" if Chrome asks, and keep the WhatsApp tab visible while it runs.</p>
+    </div>
+
+    <div id="progress" hidden>
+      <div class="bar"><div id="barFill"></div></div>
+      <p id="pos"></p>
+      <p id="cur" class="muted"></p>
+      <p id="warn" class="warn" hidden>WhatsApp tab is in the background. Bring it to the front to continue.</p>
+      <div class="stats">
+        <span><b id="nExported">0</b> exported</span>
+        <span><b id="nSkipped">0</b> skipped</span>
+        <span><b id="nFailed">0</b> failed</span>
+      </div>
+      <button id="stop">Stop</button>
+    </div>
+
+    <div id="result" hidden>
+      <p id="resultText"></p>
+      <ul id="failedList"></ul>
+      <button id="again">New export</button>
+    </div>
+
+    <details id="logBox">
+      <summary>Log</summary>
+      <pre id="log"></pre>
+      <button id="saveLog" class="link">Save full log</button>
+    </details>
+  </section>
+
+  <footer><a href="https://github.com/ulascan54/whatsapp-web-bulk-export" target="_blank">GitHub</a> · not affiliated with WhatsApp</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

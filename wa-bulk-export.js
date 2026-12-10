@@ -20,9 +20,14 @@
  * Result:    window.__waDone, window.__waFailed, window.__waSkipped
  * Options:   set  window.__waCfg = { startAt: 120, dryRun: true, ... }  before pasting.
  *
+ * The same file is used by the Chrome extension (extension/exporter.js is a copy,
+ * run `scripts/sync-extension.sh` after editing). There it only defines
+ * window.waBulkExport(cfg, onEvent) and does not start by itself.
+ *
  * Supports the English and Turkish WhatsApp Web UI. Other languages: extend `RX` below.
  */
-(async () => {
+(() => {
+async function waBulkExport(userCfg = {}, onEvent = () => {}) {
   const CFG = {
     includeMedia: false,   // pick "Include media" instead of "Without media" if WhatsApp asks
     olderMaxRounds: 300,   // max scroll-up rounds per chat
@@ -32,7 +37,7 @@
     dryRun: false,         // true: navigate and load history but do not export
     maxChats: Infinity,    // process at most this many chats
     startAt: 0,            // 0 = start at the open chat; N = start at the N-th chat in the list (1-based)
-    ...(window.__waCfg || {}),
+    ...userCfg,
   };
   const visited = new Set();
   const failed = [];
@@ -42,9 +47,18 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   window.__waLog = [];
   window.__waDone = false;
+  // Progress snapshot for UIs (the extension popup); `position` is 1-based
+  const status = { running: true, position: 0, total: 0, current: '', exported: 0, waiting: false };
+  const emit = (extra = {}) => {
+    Object.assign(status, extra);
+    try {
+      onEvent({ ...status, processed: visited.size, failed: [...failed], skipped: [...skipped], log: window.__waLog.slice(-30) });
+    } catch (e) { /* a broken listener must not stop the export */ }
+  };
   const log = (...a) => {
     window.__waLog.push(new Date().toTimeString().slice(0, 8) + ' ' + a.filter(x => typeof x !== 'object').join(' '));
     console.log('%c[WA-EXPORT]', 'color:#25D366;font-weight:bold', ...a);
+    emit();
   };
 
   // UI texts (English + Turkish). Add your language here if needed.
@@ -251,7 +265,7 @@
       await loadOlder();
       if (window.__waStop) return;
       if (CFG.dryRun) log('   (dry run: export skipped)');
-      else await exportChat();
+      else { await exportChat(); status.exported++; }
       log(`✔ ${name}`);
     } catch (e) {
       failed.push(name);
@@ -261,9 +275,10 @@
   }
 
   // ---- Main loop: start at the open chat and walk down the list ----
-  if (!pane()) return log('Chat list (#pane-side) not found. Is WhatsApp Web open and logged in?');
+  const abort = msg => { log(msg); emit({ running: false, error: msg }); window.__waDone = true; return status; };
+  if (!pane()) return abort('Chat list (#pane-side) not found. Is WhatsApp Web open and logged in?');
   let i = CFG.startAt ? CFG.startAt - 1 : selectedIndex();
-  if (i < 0) return log('No open chat found. Click the chat you want to start from, then run the script again.');
+  if (i < 0) return abort('No open chat found. Click the chat you want to start from, then run the script again.');
   let curName = '', lastName = null;
   log(`Starting at chat ${i + 1} of ${totalRows()}`);
 
@@ -273,7 +288,9 @@
     for (let tries = 0; tries < 5 && !row && !window.__waStop; tries++) {
       if (document.hidden) {
         log('   WhatsApp tab is in the background, waiting for it to be visible…');
+        emit({ waiting: true });
         while (document.hidden && !window.__waStop) await sleep(2000);
+        emit({ waiting: false });
       }
       row = await bringRow(i);
       if (!row) await sleep(3000);
@@ -283,6 +300,7 @@
     curName = rowName(row);
     // A new message may move the same chat down the list → don't export it twice in a row
     if (curName === lastName) { log(`   ${curName} was just exported, skipping`); continue; }
+    emit({ position: i + 1, total: totalRows(), current: curName });
     log(`→ ${i + 1}/${totalRows()}: ${curName}`);
     if (!(await openIndex(i))) { failed.push(curName); log(`✖ ${curName}: could not open chat`); continue; }
     await processOpenChat(curName);
@@ -296,4 +314,14 @@
   window.__waFailed = failed;
   window.__waSkipped = skipped;
   window.__waDone = true;
-})().catch(e => { (window.__waLog || []).push('CRASHED: ' + e.message); console.error(e); window.__waDone = true; });
+  emit({ running: false, stopped: !!window.__waStop, finished: !window.__waStop });
+  return status;
+}
+
+window.waBulkExport = waBulkExport;
+// Pasted into the console → start right away. Loaded by the extension → wait for the popup.
+if (!window.__WA_EXTENSION__) {
+  waBulkExport(window.__waCfg || {})
+    .catch(e => { (window.__waLog || []).push('CRASHED: ' + e.message); console.error(e); window.__waDone = true; });
+}
+})();

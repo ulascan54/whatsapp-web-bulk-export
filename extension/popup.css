@@ -1,0 +1,29 @@
+:root { --green: #16a34a; --green-d: #15803d; --fg: #1f2937; --muted: #6b7280; --line: #e5e7eb; --warn: #b45309; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { width: 320px; margin: 0; padding: 14px; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); }
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+h1 { font-size: 15px; margin: 0; }
+p { margin: 6px 0; }
+.muted { color: var(--muted); }
+.hint { color: var(--muted); font-size: 11.5px; }
+.warn { color: var(--warn); font-weight: 600; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 8px; margin: 8px 0; }
+legend { color: var(--muted); font-size: 12px; padding: 0 4px; }
+label { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+input[type=number] { width: 72px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+details { margin: 8px 0; }
+summary { cursor: pointer; color: var(--muted); }
+button { width: 100%; padding: 8px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #f9fafb; }
+button.primary { background: var(--green); border-color: var(--green); color: #fff; }
+button.primary:hover { background: var(--green-d); }
+button.link { width: auto; border: 0; padding: 0; color: var(--green-d); font-weight: 500; background: none; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 6px 0; }
+#barFill { height: 100%; width: 0; background: var(--green); transition: width .3s; }
+.stats { display: flex; justify-content: space-between; margin-top: 6px; }
+#cur { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#failedList { margin: 4px 0; padding-left: 18px; max-height: 90px; overflow: auto; }
+pre { max-height: 140px; overflow: auto; background: #f9fafb; border: 1px solid var(--line); border-radius: 6px; padding: 6px; font-size: 11px; white-space: pre-wrap; margin: 6px 0 0; }
+footer { margin-top: 10px; font-size: 11px; color: var(--muted); text-align: center; }
+footer a { color: var(--muted); }

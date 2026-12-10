@@ -2,7 +2,7 @@
 
 **Export all of your WhatsApp / WhatsApp Business chats at once, from the browser, for free.**
 
-A single JavaScript file you paste into the browser console on [web.whatsapp.com](https://web.whatsapp.com). It walks through your chat list one by one, loads the full history of each chat, and runs WhatsApp's own **Export chat** for every conversation. You end up with one `.zip` (containing `chat.txt`) per chat in your Downloads folder.
+A **Chrome extension** (or a single JavaScript file you paste into the browser console) for [web.whatsapp.com](https://web.whatsapp.com). It walks through your chat list one by one, loads the full history of each chat, and runs WhatsApp's own **Export chat** for every conversation. You end up with one `.zip` (containing `chat.txt`) per chat in your Downloads folder.
 
 No installation, no account, no server, no data leaves your browser.
 
@@ -22,7 +22,7 @@ Paid desktop tools such as **Backuptrans** and similar "WhatsApp transfer" apps 
 | | This script | Typical paid transfer tools |
 |---|---|---|
 | Price | Free, MIT licensed | Paid license |
-| Install | Nothing (paste into console) | Desktop app + phone drivers |
+| Install | Browser extension, or nothing (paste into console) | Desktop app + phone drivers |
 | Phone cable | Not needed | Usually needed |
 | Data handling | Stays in your browser | Processed by third-party software |
 | Output | WhatsApp's official export (`.zip` → `chat.txt`) | Proprietary / various formats |
@@ -43,7 +43,21 @@ Paid desktop tools such as **Backuptrans** and similar "WhatsApp transfer" apps 
 - Dry-run mode, progress log and a final report of failed chats
 - English and Turkish UI supported; other languages need a few regex additions
 
-## Usage
+## Option A: Chrome extension (recommended)
+
+<img src="docs/popup.png" alt="Extension popup" width="340">
+
+1. Download `wa-bulk-export-extension.zip` from the [latest release](https://github.com/ulascan54/whatsapp-web-bulk-export/releases/latest) and unzip it (or clone this repo and use the [`extension/`](extension) folder).
+2. Open `chrome://extensions`, turn on **Developer mode** (top right), click **Load unpacked** and select the unzipped folder.
+3. Open **https://web.whatsapp.com**, log in, and click the chat you want to start from (usually the first one).
+4. Click the extension icon → **Export all chats**.
+5. Allow *"download multiple files"* if Chrome asks, and keep the WhatsApp tab visible until it finishes.
+
+The popup shows a progress bar, the current chat and the counts of exported / skipped / failed chats. You can close it and reopen it at any time. The toolbar badge shows the current position, and you get a notification when the export ends. If the run is stopped or the page reloads, the popup offers **Resume at #N**.
+
+Works in Chrome, Edge, Brave, Opera, Arc and other Chromium browsers. Chrome Web Store listing: coming soon.
+
+## Option B: Console script
 
 1. Open **https://web.whatsapp.com** in Chrome (or another Chromium browser) and log in.
 2. Click the chat you want to start from, usually the **first chat** at the top of the list.
@@ -112,14 +126,30 @@ for f in *.zip; do unzip -o "$f" -d "exports/${f%.zip}"; done
 
 ## Roadmap
 
-- [ ] Browser extension with a start/stop button and progress bar
+- [x] Browser extension with a start/stop button and progress bar
+- [ ] Chrome Web Store / Edge Add-ons listing
 - [ ] Select specific chats (or filter by label / unread / groups)
 - [ ] Combine exports into a single searchable archive (HTML / JSON / CSV)
 - [ ] More UI languages
 
+## Project structure
+
+```
+wa-bulk-export.js        # the exporter core; paste into the console, or used by the extension
+extension/
+  manifest.json          # Manifest V3, only runs on web.whatsapp.com
+  exporter.js            # copy of wa-bulk-export.js (run scripts/sync-extension.sh after editing)
+  content.js             # bridge between popup and exporter, saves progress
+  popup.html/.js/.css    # UI
+  background.js          # toolbar badge + "finished" notification
+scripts/sync-extension.sh
+```
+
+Permissions: `storage` (progress for the popup), `notifications` (finished message) and access to `web.whatsapp.com` only. No analytics, no network requests, no remote code.
+
 ## Contributing
 
-Issues and pull requests are welcome, especially for **other UI languages**: add the localized strings to the `RX` object at the top of the script.
+Issues and pull requests are welcome, especially for **other UI languages**: add the localized strings to the `RX` object at the top of [`wa-bulk-export.js`](wa-bulk-export.js), then run `scripts/sync-extension.sh`.
 
 ## Disclaimer
 

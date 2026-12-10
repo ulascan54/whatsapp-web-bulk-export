@@ -1,6 +1,18 @@
-# WhatsApp Web Bulk Chat Exporter
+<p align="center">
+  <img src="docs/logo.png" alt="Bulk Chat Exporter logo" width="128" height="128">
+</p>
 
-**Export all of your WhatsApp / WhatsApp Business chats at once, from the browser, for free.**
+<h1 align="center">Bulk Chat Exporter for WhatsApp Web</h1>
+
+<p align="center">
+  <b>Export all of your WhatsApp / WhatsApp Business chats at once, from the browser, for free.</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ulascan54/whatsapp-web-bulk-export/releases/latest"><img src="https://img.shields.io/github/v/release/ulascan54/whatsapp-web-bulk-export?color=16a34a" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-16a34a?logo=googlechrome&logoColor=white" alt="Manifest V3">
+</p>
 
 A **Chrome extension** (or a single JavaScript file you paste into the browser console) for [web.whatsapp.com](https://web.whatsapp.com). It walks through your chat list one by one, loads the full history of each chat, and runs WhatsApp's own **Export chat** for every conversation. You end up with one `.zip` (containing `chat.txt`) per chat in your Downloads folder.
 
@@ -145,7 +157,7 @@ extension/
 scripts/sync-extension.sh
 ```
 
-Permissions: `storage` (progress for the popup), `notifications` (finished message) and access to `web.whatsapp.com` only. No analytics, no network requests, no remote code.
+See the [privacy policy](PRIVACY.md). Permissions: `storage` (progress for the popup), `notifications` (finished message) and access to `web.whatsapp.com` only. No analytics, no network requests, no remote code.
 
 ## Contributing
 

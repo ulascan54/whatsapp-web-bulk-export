@@ -1,5 +1,5 @@
 /*!
- * WhatsApp Web Bulk Chat Exporter
+ * Bulk Chat Exporter for WhatsApp Web
  * https://github.com/ulascan54/whatsapp-web-bulk-export
  * MIT License
  *
